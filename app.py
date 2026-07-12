@@ -126,41 +126,56 @@ def index():
         description=description,
     )
 
-# 編集機能
+# ----------------------------------------
+# 編集機能（現在の設計に合わせて修正）
+# ----------------------------------------
 @app.route('/edit/<int:id>', methods=['GET', 'POST'])
 def edit_recipe(id):
-    recipe = Recipe.query.get(id)
-    if not recipe:
-        return "レシピが見つかりません", 404
+    with Session(engine) as session:
+        # データベースから指定されたIDのレシピを取得
+        recipe = session.get(Recipe, id)
+        if not recipe:
+            return "レシピが見つかりません", 404
 
-    if request.method == 'POST':
-        recipe.title = request.form.get('title')
-        try:
-            hours = int(request.form.get('hours') or 0)
-            minutes = int(request.form.get('minutes') or 0)
-            recipe.time = hours * 60 + minutes
-        except ValueError:
-            recipe.time = 0
+        if request.method == 'POST':
+            # フォームからの入力を反映
+            recipe.title = request.form.get('title', '').strip()
+            
+            try:
+                hours_val = int(request.form.get('hours') or 0)
+                minutes_val = int(request.form.get('minutes') or 0)
+                total_minutes = (hours_val * 60) + minutes_val
+            except ValueError:
+                total_minutes = 0
 
-        recipe.ingredients = request.form.get('ingredients')
-        recipe.description = request.form.get('description')
+            recipe.minutes = total_minutes  # カラム名は minutes
+            recipe.ingredients = request.form.get('ingredients', '').strip() or None
+            recipe.description = request.form.get('description', '').strip() or None
 
-        db.session.commit()
-        return redirect(url_for('index'))
+            # 変更を確定して保存
+            session.commit()
+            return redirect(url_for('index'))
 
-    hours = recipe.time // 60
-    minutes = recipe.time % 60
-    
-    return render_template('edit.html', recipe=recipe, hours=hours, minutes=minutes)
+        # GETアクセスの場合は現在の時間を時間と分に逆算
+        hours = recipe.minutes // 60
+        minutes = recipe.minutes % 60
+        
+        # テンプレートにデータを渡す際、オブジェクトの属性がセッション終了後も
+        # 保持されるようにそのままrender_templateに渡します
+        return render_template('edit.html', recipe=recipe, hours=hours, minutes=minutes)
 
 
-# 削除機能
+# ----------------------------------------
+# 削除機能（現在の設計に合わせて修正）
+# ----------------------------------------
 @app.route('/delete/<int:id>', methods=['POST'])
 def delete_recipe(id):
-    recipe = Recipe.query.get(id)
-    if recipe:
-        db.session.delete(recipe)
-        db.session.commit()
+    with Session(engine) as session:
+        # データベースから指定されたIDのレシピを取得
+        recipe = session.get(Recipe, id)
+        if recipe:
+            session.delete(recipe)
+            session.commit()
     return redirect(url_for('index'))
 
 if __name__ == "__main__":
