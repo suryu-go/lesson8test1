@@ -1,319 +1,229 @@
-# レシピ投稿ミニアプリ
+# 🍳 レシピ投稿ミニアプリ
 
-Flask + SQLAlchemy + Render PostgreSQL を使用した最小構成のレシピ投稿アプリです。
+Flask + SQLAlchemy + Railway PostgreSQL を使用したレシピ投稿Webアプリです。
 
-機能
+レシピの投稿・一覧表示ができるシンプルなCRUDアプリケーションです。
 
-- レシピ一覧表示
-- レシピ投稿
-- Render PostgreSQL利用
+Udemyの教材からさらに「所要時間（時間・分入力）」「材料欄」の機能追加を行い、実用的なレシピ管理アプリとして作成しています。
+
+---
+
+# 使用技術
+
+## Backend
+
+- Python
+- Flask
+- SQLAlchemy
+
+## Database
+
+- PostgreSQL（Railway）
+
+## Frontend
+
+- HTML
+- CSS
+- Jinja2
+
+## Deployment
+
+- Railway
+- GitHub連携による自動デプロイ
+
+---
+
+# 機能
+
+## レシピ投稿
+
+以下の情報を入力してレシピを登録できます。
+
+- タイトル
+- 所要時間
+  - 例：1時間20分
+  - 例：30分
+- 材料
+- 説明
+
+## レシピ一覧表示
+
+登録されたレシピを新しい順に表示します。
+
+表示内容：
+
+- レシピタイトル
+- 所要時間
+- 材料
+- 説明
+- 投稿日時
+
+## データベース機能
+
+- PostgreSQL利用
 - SQLAlchemy ORM利用
 - create_all()によるテーブル自動作成
 
 ---
 
-## ファイル構成
+# ファイル構成
 
 ```text
-app.py
-requirements.txt
-.gitignore
-README.md
+LESSON8TEST1/
+
+├── static/
+│   └── style.css
+
+├── templates/
+│   └── index.html
+
+├── .env
+
+├── .gitignore
+
+├── app.py
+
+├── README.md
+
+└── requirements.txt
 ```
 
 ---
 
-# ローカル実行
+# ローカル環境での実行方法
 
-## 1. 仮想環境
-
-Linux / Mac
+## 1. リポジトリを取得
 
 ```bash
-python -m venv env
-source env/bin/activate
+git clone リポジトリURL
 ```
 
-Windows
+## 2. 仮想環境作成
 
-```bat
-python -m venv env
-env\Scripts\activate
+```bash
+python -m venv venv
 ```
 
----
+Windowsの場合：
 
-## 2. ライブラリインストール
+```bash
+venv\Scripts\activate
+```
+
+## 3. 必要ライブラリをインストール
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+## 4. 環境変数設定
 
-## 3. .env を作成
+`.env` ファイルを作成します。
 
-例
+例：
 
-```
-DATABASE_URL=postgresql+psycopg2://ユーザー:パスワード@ホスト:5432/DB名
-DEBUG=true
-```
-
-RenderのExternal Database URLを使う場合は末尾に
-
-```
-?sslmode=require
+```env
+DATABASE_URL=postgresql+psycopg://ユーザー名:パスワード@ホスト名:ポート番号/データベース名
 ```
 
-を付けることを推奨します。
-
----
-
-## 4. 起動
+## 5. アプリ起動
 
 ```bash
 python app.py
 ```
 
-アクセス
+ブラウザでアクセス：
 
 ```
-http://localhost:8000
+http://127.0.0.1:8000
 ```
 
 ---
 
-# Render セットアップ
+# Railwayへのデプロイ方法
 
 ## 1. GitHubへPush
 
-アップロードするファイル
+作成したアプリをGitHubへアップロードします。
+
+## 2. Railwayでプロジェクト作成
+
+Railwayで以下を選択します。
 
 ```
-app.py
-requirements.txt
-.gitignore
-README.md
+New Project
+↓
+Deploy from GitHub Repo
 ```
 
----
+## 3. PostgreSQL追加
 
-## 2. PostgreSQL作成
-
-Render
+Railwayのプロジェクト画面から
 
 ```
-New
+Add Service
 ↓
 PostgreSQL
 ```
 
-Freeプランで作成します。
+を追加します。
 
-作成後
+## 4. 環境変数設定
 
-```
-Dashboard
-↓
-Database
-↓
-Internal Database URL
+RailwayのVariablesへ設定します。
+
+```env
+DATABASE_URL=${{Postgres.DATABASE_URL}}
 ```
 
-をコピーします。
+## 5. デプロイ
+
+GitHubへ変更をPushするとRailwayが自動的にデプロイします。
 
 ---
 
-## 3. Web Service作成
+# requirements.txt
+
+使用ライブラリ：
 
 ```
-New
-↓
-Web Service
-```
-
-GitHubリポジトリを選択します。
-
-設定
-
-Runtime
-
-```
-Python
-```
-
-Build Command
-
-```
-pip install -r requirements.txt
-```
-
-Start Command
-
-```
-python app.py
+Flask
+SQLAlchemy
+psycopg[binary]
+python-dotenv
+gunicorn
 ```
 
 ---
 
-Environment Variables
+# データベース構成
 
-```
-DATABASE_URL
-```
+recipesテーブル
 
-値
-
-```
-Internal Database URL
-```
-
-RenderのURLが
-
-```
-postgres://
-```
-
-ならアプリ側で
-
-```
-postgresql+psycopg2://
-```
-
-へ自動変換しています。
-
-DEBUG
-
-```
-false
-```
-
-Auto Deploy
-
-```
-ON
-```
-
-推奨です。
+| カラム | 内容 |
+|---|---|
+| id | ID |
+| title | レシピタイトル |
+| cook_time | 所要時間 |
+| ingredients | 材料 |
+| description | 説明 |
+| created_at | 投稿日時 |
 
 ---
 
-## 4. デプロイ確認
+# 今後追加予定の機能
 
-公開URLへアクセスします。
-
-- 一覧表示
-- 投稿
-- 投稿後リロード
-- 一覧先頭へ表示
-
-これらが動けば成功です。
-
----
-
-# 使い方
-
-フォームへ
-
-- タイトル
-- 所要分数
-- 説明
-
-を入力して投稿します。
-
-投稿後は一覧の先頭へ表示されます。
-
-所要分数は整数のみ入力できます。
-
----
-
-# エラー例
-
-## sqlalchemy.exc.NoSuchModuleError
-
-```
-Can't load plugin:
-sqlalchemy.dialects:postgres
-```
-
-原因
-
-```
-postgres://
-```
-
-を
-
-```
-postgresql+psycopg2://
-```
-
-へ変換していない。
-
-このサンプルでは自動変換しています。
-
----
-
-## ModuleNotFoundError
-
-原因
-
-```
-requirements.txt
-```
-
-への書き忘れやコミット漏れです。
-
-```
-pip install -r requirements.txt
-```
-
-を再実行してください。
-
----
-
-## ページが開かない
-
-確認事項
-
-```
-host="0.0.0.0"
-```
-
-になっているか。
-
-```
-PORT
-```
-
-環境変数に対応しているか。
-
----
-
-## DB接続エラー
-
-確認事項
-
-- Internal Database URLを利用しているか
-- DATABASE_URLの設定ミスがないか
-- External URL利用時は
-
-```
-?sslmode=require
-```
-
-を付与しているか
-
----
-
-# 今後の拡張
-
-- 編集
-- 削除
-- ページネーション
+- レシピ編集機能
+- レシピ削除機能
+- 画像アップロード機能
+- ユーザー登録機能
 - ログイン機能
-- Bootstrap対応
-- テンプレート分割
-- Blueprint化
-- Flask-Migrate導入
+- レシピ検索機能
+
+---
+
+# 作成目的
+
+FlaskによるWebアプリ開発、データベース連携、クラウド環境へのデプロイまでの一連の流れを学習するために作成しました。
+
+PythonによるWebアプリ開発、SQLデータベース操作、クラウドサービスへの公開までを経験できるポートフォリオ作品です。
