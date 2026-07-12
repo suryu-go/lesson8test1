@@ -69,6 +69,25 @@
                 </div>
                 {% endif %}
 
+                <div class="card recipe">
+    <h2>{{ recipe.title }}</h2>
+    <!-- 中略（時間や材料の表示など） -->
+
+    <!-- ★ここに以下のボタンエリアを追加します -->
+    <div class="text-right" style="margin-top: 15px;">
+        <!-- 編集リンク（GETアクセス） -->
+        <a href="{{ url_for('edit_recipe', id=recipe.id) }}" class="time-tag" style="background: #e6f7ff;
+         color: #1890ff; text-decoration: none;">編集する</a>
+        
+        <!-- 削除ボタン（安全のためPOSTで送信） -->
+        <form action="{{ url_for('delete_recipe', id=recipe.id) }}" method="post" style="display: inline;
+        " onsubmit="return confirm('本当に削除しますか？');">
+            <button type="submit" style="background: #ff4d4f; margin-top: 0; padding: 5px 15px; 
+            font-size: 0.9em;">削除</button>
+        </form>
+    </div>
+</div>
+
                 <div class="small text-right">
                     投稿日時：{{ recipe.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
                 </div>

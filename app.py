@@ -126,6 +126,43 @@ def index():
         description=description,
     )
 
+# 編集機能
+@app.route('/edit/<int:id>', methods=['GET', 'POST'])
+def edit_recipe(id):
+    recipe = Recipe.query.get(id)
+    if not recipe:
+        return "レシピが見つかりません", 404
+
+    if request.method == 'POST':
+        recipe.title = request.form.get('title')
+        try:
+            hours = int(request.form.get('hours') or 0)
+            minutes = int(request.form.get('minutes') or 0)
+            recipe.time = hours * 60 + minutes
+        except ValueError:
+            recipe.time = 0
+
+        recipe.ingredients = request.form.get('ingredients')
+        recipe.description = request.form.get('description')
+
+        db.session.commit()
+        return redirect(url_for('index'))
+
+    hours = recipe.time // 60
+    minutes = recipe.time % 60
+    
+    return render_template('edit.html', recipe=recipe, hours=hours, minutes=minutes)
+
+
+# 削除機能
+@app.route('/delete/<int:id>', methods=['POST'])
+def delete_recipe(id):
+    recipe = Recipe.query.get(id)
+    if recipe:
+        db.session.delete(recipe)
+        db.session.commit()
+    return redirect(url_for('index'))
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     debug = os.environ.get("DEBUG", "false").lower() in ("1", "true", "yes", "on")

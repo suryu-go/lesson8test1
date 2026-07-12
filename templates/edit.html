@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>レシピの編集</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container card">
+        <h1>レシピの編集</h1>
+        
+        <form method="post">
+            <label>タイトル</label>
+            <input type="text" name="title" maxlength="200" value="{{ recipe.title }}" required>
+
+            <label>所要時間</label>
+            <div class="time-input-group">
+                <input type="number" name="hours" min="0" placeholder="0" value="{{ hours }}">
+                <span>時間</span>
+                <input type="number" name="minutes" min="0" max="59" placeholder="0" value="{{ minutes }}">
+                <span>分</span>
+            </div>
+
+            <label>材料</label>
+            <textarea name="ingredients" rows="4" placeholder="例：&#13;・豚肉 200g&#13;・玉ねぎ 1個">{{ recipe.ingredients }}</textarea>
+
+            <label>説明</label>
+            <textarea name="description" rows="5">{{ recipe.description }}</textarea>
+
+            <div style="margin-top: 20px;">
+                <button type="submit">更新する</button>
+                <a href="{{ url_for('index') }}" style="margin-left: 10px; color: #666; text-decoration: none;">キャンセル</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
