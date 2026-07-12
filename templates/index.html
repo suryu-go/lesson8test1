@@ -19,11 +19,11 @@
         {% endif %}
 
         <form method="post">
-            <label>タイトル *</label>
+            <label>タイトル </label>
             <input type="text" name="title" maxlength="200" value="{{ title }}" required>
 
             <!-- 1. 所要時間（時間と分の分割入力欄） -->
-            <label>所要時間 *</label>
+            <label>所要時間 </label>
             <div class="time-input-group">
                 <input type="number" name="hours" min="0" placeholder="0" value="{{ hours }}">
                 <span>時間</span>
