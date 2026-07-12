@@ -69,13 +69,15 @@ def format_time(total_minutes):
 def index():
     error = ""
     title = ""
+    hours = ""       # 【68行目付近】変数を追加
     minutes = ""
     ingredients = ""
     description = ""
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
-        minutes = request.form.get("minutes", "").strip()
+        hours = request.form.get("hours", "").strip()      # 【75行目付近】追加
+        minutes = request.form.get("minutes", "").strip()  # 【76行目付近】変更
         ingredients = request.form.get("ingredients", "").strip()
         description = request.form.get("description", "").strip()
 
@@ -83,18 +85,22 @@ def index():
             if not title:
                 raise ValueError("タイトルは必須です。")
 
+            # 【84行目付近〜】時間と分の計算ロジックに差し替え
             try:
-                minutes_value = int(minutes)
+                hours_val = int(hours) if hours else 0
+                minutes_val = int(minutes) if minutes else 0
             except Exception:
-                raise ValueError("所要時間は整数（分）で入力してください。")
+                raise ValueError("所要時間は整数で入力してください。")
 
-            if minutes_value < 1:
+            total_minutes = (hours_val * 60) + minutes_val
+
+            if total_minutes < 1:
                 raise ValueError("所要時間は1分以上で入力してください。")
 
             with Session(engine) as session:
                 recipe = Recipe(
                     title=title,
-                    minutes=minutes_value,
+                    minutes=total_minutes,  # 【100行目付近】計算した合計分を保存
                     ingredients=ingredients or None,
                     description=description or None,
                 )
@@ -114,6 +120,7 @@ def index():
         recipes=recipes,
         error=error,
         title=title,
+        hours=hours,        # 【123行目付近】追加
         minutes=minutes,
         ingredients=ingredients,
         description=description,
