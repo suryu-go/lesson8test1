@@ -1,10 +1,8 @@
 # 🍳 レシピ投稿ミニアプリ
 
-Flask + SQLAlchemy + Railway PostgreSQL を使用したレシピ投稿Webアプリです。
+Flask + SQLAlchemy + Railway PostgreSQL を使用したレシピ投稿アプリです。
 
-レシピの投稿・一覧表示ができるシンプルなCRUDアプリケーションです。
-
-Udemyの教材からさらに「所要時間（時間・分入力）」「材料欄」の機能追加を行い、実用的なレシピ管理アプリとして作成しています。
+基本的なCRUD機能（作成・読み出し・更新・削除）を実装し、所要時間の分割入力や材料欄などの機能追加を行っています。
 
 ---
 
@@ -18,7 +16,8 @@ Udemyの教材からさらに「所要時間（時間・分入力）」「材料
 
 ## Database
 
-- PostgreSQL（Railway）
+- PostgreSQL（Railway 本番環境）
+- SQLite（ローカル開発環境）
 
 ## Frontend
 
@@ -35,33 +34,23 @@ Udemyの教材からさらに「所要時間（時間・分入力）」「材料
 
 # 機能
 
-## レシピ投稿
+## レシピ管理（CRUD）
 
-以下の情報を入力してレシピを登録できます。
+- レシピ一覧表示
+- レシピ詳細表示
+- レシピ投稿（Create）
+  - タイトル
+  - 所要時間
+  - 材料
+  - 説明
+- レシピ編集（Update）
+- レシピ削除（Delete）
 
-- タイトル
-- 所要時間
-  - 例：1時間20分
-  - 例：30分
-- 材料
-- 説明
+## その他
 
-## レシピ一覧表示
-
-登録されたレシピを新しい順に表示します。
-
-表示内容：
-
-- レシピタイトル
-- 所要時間
-- 材料
-- 説明
-- 投稿日時
-
-## データベース機能
-
-- PostgreSQL利用
-- SQLAlchemy ORM利用
+- Railway PostgreSQL利用
+- SQLiteによるローカル開発対応
+- SQLAlchemy ORM（最新スタイル）利用
 - create_all()によるテーブル自動作成
 
 ---
@@ -75,7 +64,8 @@ LESSON8TEST1/
 │   └── style.css
 
 ├── templates/
-│   └── index.html
+│   ├── index.html
+│   └── edit.html
 
 ├── .env
 
@@ -85,6 +75,8 @@ LESSON8TEST1/
 
 ├── README.md
 
+├── recipe.db
+
 └── requirements.txt
 ```
 
@@ -92,135 +84,324 @@ LESSON8TEST1/
 
 # ローカル環境での実行方法
 
-## 1. リポジトリを取得
+## 1. 仮想環境の作成と起動
+
+### Windows
 
 ```bash
-git clone リポジトリURL
+python -m venv env
+
+env\Scripts\activate
 ```
 
-## 2. 仮想環境作成
+### Linux / Mac
 
 ```bash
-python -m venv venv
+python -m venv env
+
+source env/bin/activate
 ```
 
-Windowsの場合：
+---
 
-```bash
-venv\Scripts\activate
-```
-
-## 3. 必要ライブラリをインストール
+## 2. ライブラリインストール
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 4. 環境変数設定
+---
 
-`.env` ファイルを作成します。
+## 3. .envファイル作成
+
+プロジェクトルート（LESSON8TEST1直下）に `.env` を作成します。
 
 例：
 
 ```env
-DATABASE_URL=postgresql+psycopg://ユーザー名:パスワード@ホスト名:ポート番号/データベース名
+DATABASE_URL=sqlite:///recipe.db
+DEBUG=true
 ```
 
-## 5. アプリ起動
+---
+
+## 4. アプリ起動
 
 ```bash
 python app.py
 ```
 
-ブラウザでアクセス：
+ブラウザで以下へアクセスします。
 
 ```
-http://127.0.0.1:8000
+http://localhost:8000
 ```
 
 ---
 
-# Railwayへのデプロイ方法
+# Railwayへのデプロイ手順
 
 ## 1. GitHubへPush
 
-作成したアプリをGitHubへアップロードします。
+変更内容を保存し、GitHubへアップロードします。
 
-## 2. Railwayでプロジェクト作成
+```bash
+git add .
 
-Railwayで以下を選択します。
+git commit -m "編集・削除機能の追加"
 
-```
-New Project
-↓
-Deploy from GitHub Repo
+git push origin main
 ```
 
-## 3. PostgreSQL追加
+---
 
-Railwayのプロジェクト画面から
+# 2. PostgreSQL作成
+
+Railwayのダッシュボードから：
 
 ```
-Add Service
-↓
-PostgreSQL
+New
+ ↓
+Database
+ ↓
+Add PostgreSQL
+```
+
+を選択します。
+
+作成後、PostgreSQLサービスのVariablesから
+
+```
+DATABASE_URL
+```
+
+の値をコピーします。
+
+---
+
+# 3. Web Service作成
+
+Railwayで：
+
+```
+New
+ ↓
+GitHub Repo
+```
+
+から対象リポジトリを選択します。
+
+---
+
+## Settings設定
+
+Start Command：
+
+```bash
+gunicorn app:app
+```
+
+---
+
+## Variables設定
+
+以下の環境変数を追加します。
+
+### DATABASE_URL
+
+PostgreSQL作成時にコピーした接続URLを設定します。
+
+例：
+
+```env
+postgresql://ユーザー名:パスワード@ホスト名:ポート番号/データベース名
+```
+
+---
+
+### PORT
+
+```env
+8000
+```
+
+---
+
+# 4. デプロイ確認
+
+自動ビルド完了後、発行されたURLへアクセスします。
+
+例：
+
+```
+https://xxx.up.railway.app/
+```
+
+確認項目：
+
+- レシピ一覧が表示される
+- レシピ投稿ができる
+- 投稿後、自動更新され一覧へ追加される
+- 編集ボタンから内容変更できる
+- 削除ボタンでレシピを削除できる
+
+正常に動作すればデプロイ完了です。
+
+---
+
+# 使い方
+
+## 1. レシピ投稿
+
+トップ画面のフォームへ入力します。
+
+入力項目：
+
+### タイトル
+
+必須項目です。
+
+---
+
+### 所要時間
+
+時間・分を入力します。
+
+例：
+
+```
+1時間20分
+```
+
+```
+30分
+```
+
+---
+
+### 材料
+
+複数入力可能です。
+
+例：
+
+```
+玉ねぎ 1個
+じゃがいも 2個
+牛肉 200g
+```
+
+---
+
+### 説明
+
+作り方やメモを入力します。
+
+---
+
+# 2. レシピ編集・削除
+
+投稿済みレシピのボタンから操作します。
+
+## 編集
+
+編集画面へ移動し、内容を変更して更新できます。
+
+## 削除
+
+確認後、データベースからレシピを削除します。
+
+---
+
+# エラー例と対処法
+
+## "db" が定義されていません（Pylance）
+
+### 原因
+
+Flask-SQLAlchemy形式と通常のSQLAlchemy形式が混在している。
+
+### 対策
+
+本アプリでは通常のSQLAlchemy形式を使用しています。
+
+データベース操作は：
+
+```python
+with Session(engine) as session:
+```
+
+を使用します。
+
+`db.session` は使用しません。
+
+---
+
+## IndentationError（インデントエラー）
+
+### 原因
+
+Pythonコードのコピー時などに、
+
+- 全角スペース
+- 半角スペースずれ
+- 改行位置
+
+が崩れている。
+
+### 対策
+
+エラー表示された行を確認し、
+
+- 半角スペース4つ
+- Tab
+
+でインデントを修正して保存します。
+
+---
+
+## Application failed to respond
+
+### 原因
+
+Railwayのポート設定とFlaskアプリの待受ポートが一致していない。
+
+### 対策
+
+Railway Variablesへ：
+
+```env
+PORT=8000
 ```
 
 を追加します。
 
-## 4. 環境変数設定
+また、Flask側では：
 
-RailwayのVariablesへ設定します。
-
-```env
-DATABASE_URL=${{Postgres.DATABASE_URL}}
+```python
+app.run(
+    host="0.0.0.0",
+    port=port
+)
 ```
 
-## 5. デプロイ
-
-GitHubへ変更をPushするとRailwayが自動的にデプロイします。
+で待受します。
 
 ---
 
-# requirements.txt
+# 今後の拡張予定
 
-使用ライブラリ：
-
-```
-Flask
-SQLAlchemy
-psycopg[binary]
-python-dotenv
-gunicorn
-```
-
----
-
-# データベース構成
-
-recipesテーブル
-
-| カラム | 内容 |
-|---|---|
-| id | ID |
-| title | レシピタイトル |
-| cook_time | 所要時間 |
-| ingredients | 材料 |
-| description | 説明 |
-| created_at | 投稿日時 |
-
----
-
-# 今後追加予定の機能
-- 画像アップロード機能
-- ユーザー登録機能
-- ログイン機能
-- レシピ検索機能
+- ページネーション機能
+- ユーザーログイン機能
+- 自分専用レシピ帳機能
+- Bootstrap等によるUI改善
+- Blueprintによるファイル分割
+- Flask-MigrateによるDB管理
 
 ---
 
 # 作成目的
 
-FlaskによるWebアプリ開発、データベース連携、クラウド環境へのデプロイまでの一連の流れを学習するために作成しました。
+FlaskによるWebアプリ開発、データベース連携、CRUD処理、クラウド環境へのデプロイまでの流れを学習するために作成しました。
 
-PythonによるWebアプリ開発、SQLデータベース操作、クラウドサービスへの公開までを経験できるポートフォリオ作品です。
+Python・SQLデータベース・Webフレームワーク・クラウドサービスを組み合わせたポートフォリオ作品です。
