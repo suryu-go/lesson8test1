@@ -22,10 +22,8 @@
             <label>タイトル *</label>
             <input type="text" name="title" maxlength="200" value="{{ title }}" required>
 
-            <label>所要時間（分単位で入力、例: 80分→1時間20分） *</label>
-            <input type="number" name="minutes" min="1" value="{{ minutes }}" required>
-
-           <label>所要時間 *</label>
+            <!-- 1. 所要時間（時間と分の分割入力欄） -->
+            <label>所要時間 *</label>
             <div class="time-input-group">
                 <input type="number" name="hours" min="0" placeholder="0" value="{{ hours }}">
                 <span>時間</span>
@@ -33,6 +31,11 @@
                 <span>分</span>
             </div>
 
+            <!-- 2. 材料欄 -->
+            <label>材料</label>
+            <textarea name="ingredients" rows="4" placeholder="例：&#13;・豚肉 200g&#13;・玉ねぎ 1個">{{ ingredients }}</textarea>
+
+            <!-- 3. 説明欄 -->
             <label>説明</label>
             <textarea name="description" rows="5">{{ description }}</textarea>
 
