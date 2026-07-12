@@ -1,0 +1,104 @@
+body {
+    font-family: sans-serif;
+    background: #f5f5f5;
+    margin: 40px;
+    color: #333;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    background: #2d7ef7;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-top: 15px;
+}
+
+button:hover {
+    background: #1a66d4;
+}
+
+.error {
+    background: #ffe5e5;
+    color: #b30000;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+
+.recipe {
+    border-bottom: 1px solid #ddd;
+    padding: 20px 0;
+}
+
+.recipe:last-child {
+    border-bottom: none;
+}
+
+.time-tag {
+    background: #eef5ff;
+    color: #1a66d4;
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-weight: bold;
+    margin: 5px 0 15px 0;
+}
+
+.ingredients-box, .description-box {
+    margin-bottom: 15px;
+    background: #fafafa;
+    padding: 12px;
+    border-radius: 6px;
+    border-left: 4px solid #ccc;
+}
+
+.ingredients-box {
+    border-left-color: #2df7b2;
+}
+
+.whitespace-preserve {
+    white-space: pre-wrap;
+    margin: 5px 0 0 0;
+}
+
+.small {
+    color: #666;
+    font-size: 0.85em;
+}
+
+.text-right {
+    text-align: right;
+}

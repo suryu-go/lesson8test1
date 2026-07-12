@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <title>レシピ投稿ミニアプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h1>🍳 レシピ投稿ミニアプリ</h1>
+
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            <label>タイトル *</label>
+            <input type="text" name="title" maxlength="200" value="{{ title }}" required>
+
+            <label>所要時間（分単位で入力、例: 80分→1時間20分） *</label>
+            <input type="number" name="minutes" min="1" value="{{ minutes }}" required>
+
+            <label>材料</label>
+            <textarea name="ingredients" rows="4" placeholder="例：&#13;・豚肉 200g&#13;・玉ねぎ 1個">{{ ingredients }}</textarea>
+
+            <label>説明</label>
+            <textarea name="description" rows="5">{{ description }}</textarea>
+
+            <button type="submit">投稿する</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>投稿一覧</h2>
+
+        {% if recipes %}
+            {% for recipe in recipes %}
+            <div class="recipe">
+                <h3>{{ recipe.title }}</h3>
+
+                <div class="time-tag">
+                    🕒 所要時間：{{ recipe.minutes | format_time }}
+                </div>
+
+                {% if recipe.ingredients %}
+                <div class="ingredients-box">
+                    <strong>【材料】</strong>
+                    <p class="whitespace-preserve">{{ recipe.ingredients }}</p>
+                </div>
+                {% endif %}
+
+                {% if recipe.description %}
+                <div class="description-box">
+                    <strong>【作り方・説明】</strong>
+                    <p class="whitespace-preserve">{{ recipe.description }}</p>
+                </div>
+                {% endif %}
+
+                <div class="small text-right">
+                    投稿日時：{{ recipe.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>まだ投稿がありません。</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>
